@@ -10,6 +10,8 @@ concurrency:
 
 jobs:
   claude-review:
+    # Fork PRs carry untrusted text. Never send them to the self-hosted Mac runner.
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, mitch-zink]
     permissions:
       contents: read
@@ -36,4 +38,4 @@ jobs:
                gh pr comment ${{ github.event.pull_request.number }} --body "<review>"
             Cover correctness, bugs, security, and notable style issues, citing file:line.
             If the PR looks good, say so briefly. Always post the comment.
-          claude_args: '--allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh api:*),Read,Grep,Glob"'
+          claude_args: '--allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Read,Grep,Glob"'

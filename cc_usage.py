@@ -230,6 +230,9 @@ if __name__ == "__main__":
     if cmd == "parse":
         machine = (sys.argv[sys.argv.index("--machine")+1] if "--machine" in sys.argv
                    else re.sub(r"[^a-z0-9-]", "-", socket.gethostname().split(".")[0].lower()))
+        # The label becomes a file name under data/. Reject anything that could escape it.
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,62}", machine):
+            sys.exit("invalid --machine: use lowercase letters, digits and dashes only")
         parse(machine)
     elif cmd == "svg":
         svg()
